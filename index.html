@@ -268,6 +268,7 @@
     <button class="btn-block btn-outline" onclick="openOrdersAdmin()">অর্ডার সমূহ</button>
     <button class="btn-block btn-outline" onclick="closeAllDrawers(); openDrawer('adminInboxDrawer'); loadAdminInbox();">ইনবক্স</button>
     <button class="btn-block btn-outline" onclick="closeAllDrawers(); openDrawer('analyticsDrawer'); loadAdminAnalytics();">📊 Analytics</button>
+    <button class="btn-block btn-outline" onclick="closeAllDrawers(); openPopupAdmin();">🎯 পপ-আপ ম্যানেজার</button>
     <button class="btn-block btn-outline" onclick="openDrawer('settingsDrawer')">স্টোর সেটিংস</button>
     <button class="btn-block btn-outline" id="logoutBtn" style="color: #C0392B; border-color: #C0392B;">লগআউট</button>
   </div>
@@ -377,13 +378,106 @@
   </div>
 </div>
 
+<!-- 🎯 POPUP ADMIN: LIST DRAWER -->
+<div class="drawer" id="popupAdminDrawer">
+  <div class="drawer-head">
+    <h2>🎯 পপ-আপ ম্যানেজার</h2>
+    <button class="drawer-close" onclick="closeAllDrawers()">&times;</button>
+  </div>
+  <div class="drawer-body">
+    <button class="btn-block" onclick="openPopupForm(null)" style="margin-bottom:14px;">+ নতুন পপ-আপ তৈরি করুন</button>
+    <div id="popupAdminList"></div>
+  </div>
+</div>
+
+<!-- 🎯 POPUP ADMIN: FORM DRAWER -->
+<div class="drawer" id="popupFormDrawer">
+  <div class="drawer-head">
+    <h2 id="popupFormTitle">নতুন পপ-আপ</h2>
+    <button class="drawer-close" onclick="closeAllDrawers()">&times;</button>
+  </div>
+  <div class="drawer-body">
+
+    <div class="field" style="display:flex; align-items:center; gap:10px;">
+      <label style="margin:0; flex:1;">চালু আছে?</label>
+      <input type="checkbox" id="pfEnabled" style="width:auto;">
+    </div>
+
+    <div class="field"><label>অভ্যন্তরীণ নাম (অ্যাডমিনের জন্য)</label><input type="text" id="pfName" placeholder="যেমন: Eid Sale"></div>
+    <div class="field"><label>প্রায়োরিটি (বেশি = আগে দেখাবে)</label><input type="number" id="pfPriority" value="0"></div>
+
+    <div class="field">
+      <label>পপ-আপের ধরন</label>
+      <select id="pfType" onchange="__applyTypeVisibility()">
+        <option value="text">📝 টেক্সট + ফিচার লিস্ট</option>
+        <option value="image">🖼️ ইমেজ পোস্টার</option>
+        <option value="carousel">🎠 ক্যারোসেল (একাধিক ইমেজ)</option>
+      </select>
+    </div>
+
+    <!-- ---------- TEXT GROUP ---------- -->
+    <div id="pfTextGroup">
+      <div class="field"><label>ব্যাজ / রিবন (ঐচ্ছিক)</label><input type="text" id="pfBadge" placeholder="🔥 সীমিত সময়ের অফার"></div>
+      <div class="field"><label>শিরোনাম</label><input type="text" id="pfTitle"></div>
+      <div class="field"><label>সাবটাইটেল</label><input type="text" id="pfSubtitle"></div>
+      <div class="field"><label>পুরনো দাম (ঐচ্ছিক)</label><input type="text" id="pfOldPrice" placeholder="৳৬,০০০"></div>
+      <div class="field"><label>নতুন দাম (ঐচ্ছিক)</label><input type="text" id="pfNewPrice" placeholder="৳২,৪৯৯"></div>
+      <div class="field"><label>সেভ টেক্সট (ঐচ্ছিক)</label><input type="text" id="pfSaved" placeholder="💰 সেভ করুন ৳৩,৫০১"></div>
+      <div class="field"><label>ফিচার হেডলাইন</label><input type="text" id="pfFeatTitle" placeholder="সাথে ফ্রি যা যা থাকছে:"></div>
+      <div class="field"><label>ফিচার লিস্ট (প্রতি লাইনে একটি)</label><textarea id="pfFeatures" rows="6" placeholder="🌐 ফ্রি সাব-ডোমেইন&#10;🔐 Firebase Auth"></textarea></div>
+      <div class="field"><label>ফুটনোট</label><input type="text" id="pfFootnote" placeholder="⏳ অফার সীমিত সময়ের জন্য"></div>
+    </div>
+
+    <!-- ---------- IMAGE / CAROUSEL GROUP ---------- -->
+    <div id="pfImageGroup" style="display:none;">
+      <p style="font-weight:600; margin-bottom:8px;">ছবি (প্রথমটা ইমেজ পোস্টারে ব্যবহৃত হবে)</p>
+      <div id="pfImgPreview" style="display:flex; gap:8px; overflow-x:auto; margin-bottom:10px; padding:6px 0;"></div>
+      <label style="display:block; border:1.5px dashed var(--accent); border-radius:12px; padding:12px; text-align:center; cursor:pointer; background:var(--sand); margin-bottom:12px;">
+        <span style="font-size:.85rem; color:var(--accent-dark); font-weight:600;">+ ছবি যোগ করুন</span>
+        <input type="file" accept="image/*" multiple onchange="__handlePopupImageUpload(this)" style="display:none;">
+      </label>
+    </div>
+
+    <!-- ---------- CAROUSEL GROUP ---------- -->
+    <div id="pfCarouselGroup" style="display:none;">
+      <div class="field">
+        <label>ক্যারোসেল ইন্টারভ্যাল (সেকেন্ড) — 0 = ম্যানুয়াল</label>
+        <input type="number" id="pfCarouselInterval" value="0" min="0">
+      </div>
+    </div>
+
+    <!-- ---------- SHARED ---------- -->
+    <div class="field"><label>সিটিএ বাটন টেক্সট (ঐচ্ছিক)</label><input type="text" id="pfCtaText" placeholder="🚀 এখনই অর্ডার করুন"></div>
+    <div class="field"><label>সিটিএ লিংক (https://)</label><input type="url" id="pfCtaLink" placeholder="https://wa.me/..."></div>
+    <div class="field"><label>সিটিএ কালার (ঐচ্ছিক CSS)</label><input type="text" id="pfCtaColor" placeholder="linear-gradient(135deg,#25d366,#128c7e)"></div>
+
+    <hr style="border:none; border-top:1px solid var(--line); margin:14px 0;">
+
+    <div class="field"><label>ব্যাকগ্রাউন্ড কালার</label><input type="color" id="pfBgColor" style="height:44px; padding:4px;"></div>
+    <div class="field"><label>ব্যাকগ্রাউন্ড ইমেজ URL (ঐচ্ছিক)</label><input type="url" id="pfBgImage"></div>
+    <div class="field"><label>টেক্সট কালার</label><input type="color" id="pfTextColor" style="height:44px; padding:4px;"></div>
+
+    <hr style="border:none; border-top:1px solid var(--line); margin:14px 0;">
+
+    <div class="field"><label>শো ডিলে (সেকেন্ড)</label><input type="number" id="pfShowDelay" value="2" min="0"></div>
+    <div class="field"><label>অটো-ক্লোজ (সেকেন্ড) — 0 = ম্যানুয়াল</label><input type="number" id="pfAutoClose" value="0" min="0"></div>
+    <div class="field"><label>দিনে সর্বোচ্চ ভিউ/ভিজিটর — 0 = আনলিমিটেড</label><input type="number" id="pfMaxViews" value="1" min="0"></div>
+
+    <hr style="border:none; border-top:1px solid var(--line); margin:14px 0;">
+    <p style="font-weight:600; margin-bottom:8px;">সিডিউল (ঐচ্ছিক)</p>
+    <div class="field"><label>শুরু</label><input type="datetime-local" id="pfStart"></div>
+    <div class="field"><label>শেষ</label><input type="datetime-local" id="pfEnd"></div>
+
+    <button class="btn-block" id="pfSaveBtn" onclick="savePopup()" style="margin-top:14px;">সেভ করুন</button>
+  </div>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
 <script src="firebase-config.js" defer></script>
 <script src="app.js" defer></script>
-
-<!-- 🆕 Offer Popup লজিক (সবশেষে লোড হবে) -->
+<script src="popup-admin.js" defer></script>
 <script src="offer-popup.js" defer></script>
 
 </body>
