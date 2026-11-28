@@ -1,0 +1,138 @@
+/* ============================================================
+   Offer Popup — 
+   ============================================================ */
+.offer-popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .35s ease, visibility .35s ease;
+  overflow-y: auto;
+}
+.offer-popup-overlay.open { opacity: 1; visibility: visible; }
+
+.offer-popup {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: linear-gradient(145deg, #fff8f0 0%, #ffe9d6 100%);
+  border-radius: 24px;
+  padding: 32px 26px 26px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.35), 0 0 0 4px rgba(255,183,77,.25);
+  transform: translateY(30px) scale(.95);
+  transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+  text-align: center;
+}
+.offer-popup-overlay.open .offer-popup { transform: translateY(0) scale(1); }
+
+.offer-popup-close {
+  position: absolute; top: 14px; right: 14px;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(0,0,0,.08); color: #333;
+  font-size: 22px; font-weight: 700; line-height: 1;
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .25s ease, background .25s ease;
+  z-index: 2;
+}
+.offer-popup-close:hover { background: rgba(220,38,38,.15); color: #dc2626; transform: rotate(90deg); }
+
+.offer-popup-ribbon {
+  position: absolute; top: -14px; left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #ff5e5e, #e63946);
+  color: #fff; font-size: .78rem; font-weight: 700;
+  padding: 8px 22px; border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(230,57,70,.4);
+  white-space: nowrap; letter-spacing: .3px;
+}
+
+.offer-popup-header h2 {
+  margin: 12px 0 6px; font-size: 1.18rem;
+  color: #2b1a0e; line-height: 1.4; font-weight: 800;
+}
+.offer-popup-subtitle { margin: 0 0 4px; font-size: .9rem; color: #7a5c40; font-weight: 600; }
+
+.offer-popup-price {
+  display: flex; align-items: baseline; justify-content: center;
+  gap: 14px; margin: 10px 0 6px; flex-wrap: wrap;
+}
+.price-old {
+  font-size: 1.35rem; color: #a07856;
+  text-decoration: line-through; text-decoration-thickness: 2px;
+  font-weight: 600;
+}
+.price-new {
+  font-size: 2.6rem; font-weight: 900; color: #e63946;
+  text-shadow: 0 2px 0 rgba(255,255,255,.8);
+  animation: pricePulse 1.8s ease-in-out infinite;
+  letter-spacing: -1px;
+}
+@keyframes pricePulse {
+  0%,100% { transform: scale(1); }
+  50%     { transform: scale(1.06); }
+}
+
+.offer-popup-save {
+  display: inline-block;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #fff; font-size: .82rem; font-weight: 700;
+  padding: 6px 16px; border-radius: 999px;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 12px rgba(34,197,94,.35);
+}
+
+.offer-popup-body {
+  text-align: left;
+  background: rgba(255,255,255,.65);
+  border-radius: 16px;
+  padding: 16px 16px 12px;
+  margin-bottom: 18px;
+  border: 1px dashed rgba(230,57,70,.3);
+}
+.offer-popup-body h3 {
+  margin: 0 0 10px; font-size: .92rem;
+  color: #2b1a0e; font-weight: 800; text-align: center;
+}
+.offer-features {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px;
+}
+.offer-features li {
+  font-size: .78rem; color: #3a2614; font-weight: 600;
+  line-height: 1.4; display: flex; align-items: center; gap: 6px;
+}
+
+.offer-popup-cta {
+  display: block;
+  background: linear-gradient(135deg, #25d366, #128c7e);
+  color: #fff; font-size: 1.02rem; font-weight: 800;
+  text-decoration: none; padding: 14px 20px;
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(18,140,126,.4);
+  transition: transform .2s ease, box-shadow .2s ease;
+  letter-spacing: .2px;
+}
+.offer-popup-cta:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(18,140,126,.5); }
+.offer-popup-cta:active { transform: translateY(0); }
+
+.offer-popup-footnote {
+  margin: 12px 0 0; font-size: .75rem; color: #8a6a4a; font-weight: 600;
+}
+
+@media (max-width: 420px) {
+  .offer-popup { padding: 28px 18px 20px; border-radius: 20px; }
+  .price-new { font-size: 2.2rem; }
+  .offer-features { grid-template-columns: 1fr; }
+  .offer-popup-header h2 { font-size: 1.05rem; }
+}
